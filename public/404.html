@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 – Link Not Found</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+      }
+      .container {
+        max-width: 420px;
+      }
+      .code {
+        font-size: 6rem;
+        font-weight: 800;
+        color: #38bdf8;
+        line-height: 1;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 0.5rem 0 0.75rem;
+      }
+      p {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 1.5rem;
+      }
+      a {
+        display: inline-block;
+        padding: 0.65rem 1.5rem;
+        background: #38bdf8;
+        color: #0f172a;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background 0.2s;
+      }
+      a:hover {
+        background: #0ea5e9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="code">404</div>
+      <h1>Link Not Found</h1>
+      <p>
+        The short link you're looking for doesn't exist. It may have never been
+        created, or you might have mistyped the code.
+      </p>
+      <a href="/">← Create a New Link</a>
+    </div>
+  </body>
+</html>

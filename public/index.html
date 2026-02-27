@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>One-Shot URL Shortener</title>
+    <style>
+      /* ── Reset & Variables ─────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --accent: #38bdf8;
+        --accent-hover: #0ea5e9;
+        --danger: #f43f5e;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --success: #22c55e;
+        --radius: 12px;
+        --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      /* ── Card ──────────────────────────────────────────── */
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        width: 100%;
+        max-width: 520px;
+        padding: 2.5rem 2rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+        margin-bottom: 0.25rem;
+        text-align: center;
+      }
+      .subtitle {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.8rem;
+      }
+
+      .badge {
+        display: inline-block;
+        background: var(--danger);
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+
+      /* ── Form ──────────────────────────────────────────── */
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+      }
+
+      input[type="url"] {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input[type="url"]:focus {
+        border-color: var(--accent);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 0.8rem;
+        margin-top: 1rem;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: var(--accent-hover);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* ── Result ────────────────────────────────────────── */
+      #result {
+        display: none;
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        background: var(--bg);
+        border-radius: 8px;
+        border: 1px solid #334155;
+      }
+
+      .result-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+
+      .short-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .short-link a {
+        color: var(--accent);
+        font-size: 1.1rem;
+        word-break: break-all;
+        text-decoration: none;
+      }
+      .short-link a:hover {
+        text-decoration: underline;
+      }
+
+      /* C7: Clipboard copy button */
+      .copy-btn {
+        flex-shrink: 0;
+        padding: 0.4rem 0.75rem;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--accent);
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .copy-btn:hover {
+        background: var(--accent);
+        color: #0f172a;
+      }
+      .copy-btn.copied {
+        border-color: var(--success);
+        color: var(--success);
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .warning-text {
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: var(--danger);
+        text-align: center;
+      }
+
+      /* ── Error ─────────────────────────────────────────── */
+      .error-msg {
+        display: none;
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        background: rgba(244, 63, 94, 0.15);
+        border: 1px solid var(--danger);
+        border-radius: 8px;
+        color: var(--danger);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+
+      /* ── Footer ────────────────────────────────────────── */
+      footer {
+        margin-top: 2rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>One-Shot Shortener <span class="badge">Self-Destruct</span></h1>
+      <p class="subtitle">
+        Paste a URL and get a link that works <strong>exactly once</strong>.
+      </p>
+
+      <form id="shortenForm">
+        <label for="urlInput">Destination URL</label>
+        <input
+          type="url"
+          id="urlInput"
+          placeholder="https://example.com/my-long-url"
+          required
+        />
+        <button class="btn" type="submit" id="submitBtn">Shorten URL</button>
+      </form>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div id="result">
+        <p class="result-label">Your one-shot link</p>
+        <div class="short-link">
+          <a id="shortLink" href="#" target="_blank" rel="noopener"></a>
+          <!-- C7: Copy to Clipboard button -->
+          <button class="copy-btn" id="copyBtn" title="Copy to clipboard">
+            📋 Copy
+          </button>
+        </div>
+        <div class="meta">
+          <span>Original: <strong id="origLen"></strong> chars</span>
+          <span>Short: <strong id="shortLen"></strong> chars</span>
+        </div>
+        <p class="warning-text">
+          ⚠ This link will self-destruct after a single click!
+        </p>
+      </div>
+    </div>
+
+    <footer>
+      Project ID: <strong>A2-B4-C7</strong> &middot; Built with Node.js +
+      Express
+    </footer>
+
+    <script>
+      const form = document.getElementById("shortenForm");
+      const urlInput = document.getElementById("urlInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const resultDiv = document.getElementById("result");
+      const errorDiv = document.getElementById("errorMsg");
+      const shortLink = document.getElementById("shortLink");
+      const copyBtn = document.getElementById("copyBtn");
+      const origLen = document.getElementById("origLen");
+      const shortLen = document.getElementById("shortLen");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        resultDiv.style.display = "none";
+        errorDiv.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Shortening…";
+
+        try {
+          const res = await fetch("/api/shorten", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: urlInput.value.trim() }),
+          });
+
+          const json = await res.json();
+
+          if (!res.ok) {
+            throw new Error(json.error || "Something went wrong.");
+          }
+
+          // Show result
+          shortLink.href = json.data.shortUrl;
+          shortLink.textContent = json.data.shortUrl;
+          origLen.textContent = json.data.originalUrlLength;
+          shortLen.textContent = json.data.shortUrlLength;
+          resultDiv.style.display = "block";
+
+          // Reset copy button state
+          copyBtn.textContent = "📋 Copy";
+          copyBtn.classList.remove("copied");
+        } catch (err) {
+          errorDiv.textContent = err.message;
+          errorDiv.style.display = "block";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Shorten URL";
+        }
+      });
+
+      // ── C7: Copy to Clipboard ────────────────────────────
+      copyBtn.addEventListener("click", async () => {
+        const textToCopy = shortLink.textContent;
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          copyBtn.textContent = "✅ Copied!";
+          copyBtn.classList.add("copied");
+          setTimeout(() => {
+            copyBtn.textContent = "📋 Copy";
+            copyBtn.classList.remove("copied");
+          }, 2000);
+        } catch {
+          // Fallback for older browsers / non-HTTPS
+          const ta = document.createElement("textarea");
+          ta.value = textToCopy;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          copyBtn.textContent = "✅ Copied!";
+          copyBtn.classList.add("copied");
+          setTimeout(() => {
+            copyBtn.textContent = "📋 Copy";
+            copyBtn.classList.remove("copied");
+          }, 2000);
+        }
+      });
+    </script>
+  </body>
+</html>
