@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
@@ -23,10 +22,15 @@ function loadFromDisk() {
     if (fs.existsSync(DATA_FILE)) {
       const raw = fs.readFileSync(DATA_FILE, "utf-8");
       linksCache = JSON.parse(raw);
-      console.log(`[BOOT] Loaded ${Object.keys(linksCache).length} link(s) from disk.`);
+      console.log(
+        `[BOOT] Loaded ${Object.keys(linksCache).length} link(s) from disk.`,
+      );
     }
   } catch (err) {
-    console.error("[BOOT] Could not read data file, starting fresh.", err.message);
+    console.error(
+      "[BOOT] Could not read data file, starting fresh.",
+      err.message,
+    );
     linksCache = {};
   }
 }
@@ -42,10 +46,15 @@ function bufferedSave() {
   saveTimer = setTimeout(() => {
     const dir = path.dirname(DATA_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFile(DATA_FILE, JSON.stringify(linksCache, null, 2), "utf-8", (err) => {
-      if (err) console.error("[SAVE] Write failed:", err.message);
-      else console.log("[SAVE] Data persisted to disk.");
-    });
+    fs.writeFile(
+      DATA_FILE,
+      JSON.stringify(linksCache, null, 2),
+      "utf-8",
+      (err) => {
+        if (err) console.error("[SAVE] Write failed:", err.message);
+        else console.log("[SAVE] Data persisted to disk.");
+      },
+    );
   }, SAVE_DELAY_MS);
 }
 
@@ -64,7 +73,6 @@ function detectDevice(userAgent) {
   if (device.type === "mobile" || device.type === "tablet") return "Mobile";
   return "Desktop";
 }
-
 
 // POST /api/shorten — Create a new one-shot short link
 app.post("/api/shorten", (req, res) => {
@@ -90,9 +98,9 @@ app.post("/api/shorten", (req, res) => {
     longUrl: url,
     code,
     createdAt: now,
-    clicked: false,       // A2: has the one-shot been used?
-    isDestroyed: false,   // A2: flagged after single use
-    clicks: [],           // B4: array of { timestamp, device }
+    clicked: false, // A2: has the one-shot been used?
+    isDestroyed: false, // A2: flagged after single use
+    clicks: [], // B4: array of { timestamp, device }
   };
 
   bufferedSave();
@@ -102,7 +110,8 @@ app.post("/api/shorten", (req, res) => {
   // 201 Created — include clipboard-friendly data (C7)
   return res.status(201).json({
     success: true,
-    message: "One-Shot link created! It will self-destruct after a single click.",
+    message:
+      "One-Shot link created! It will self-destruct after a single click.",
     data: {
       shortUrl: short,
       shortCode: code,
@@ -125,7 +134,8 @@ app.get("/:code", (req, res) => {
   const { code } = req.params;
 
   // Skip if code looks like a static file or known route
-  if (["api", "favicon.ico", "admin"].includes(code)) return res.status(404).send("Not found");
+  if (["api", "favicon.ico", "admin"].includes(code))
+    return res.status(404).send("Not found");
 
   const link = linksCache[code];
 
@@ -135,7 +145,9 @@ app.get("/:code", (req, res) => {
 
   // A2: If already clicked once, the link is destroyed
   if (link.isDestroyed) {
-    return res.status(410).sendFile(path.join(__dirname, "public", "gone.html"));
+    return res
+      .status(410)
+      .sendFile(path.join(__dirname, "public", "gone.html"));
   }
 
   // B4: Detect device type
@@ -190,5 +202,10 @@ app.get("/", (req, res) => {
 loadFromDisk();
 
 app.listen(PORT, () => {
-  console.log(`\n🚀  URL Shortener (A2-B4-C7) running at http://localhost:${PORT}\n`);
+  console.log(
+    `\n🚀  URL Shortener (A2-B4-C7) running at http://localhost:${PORT}\n`,
+  );
 });
+
+// Export for Vercel serverless
+module.exports = app;
